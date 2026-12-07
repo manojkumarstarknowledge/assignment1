@@ -1,41 +1,27 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:assignment1/screens/bottomnavigationscreen.dart';
 import 'package:assignment1/screens/Login_Screen.dart';
+import 'package:assignment1/Tabs/profiletab.dart';
+import 'package:assignment1/Tabs/pageview_tab.dart';
+import 'package:assignment1/Tabs/expansion_tab.dart';
+import 'package:assignment1/Tabs/api_tab.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  State<DashboardPage> createState() => DashboardPageState();
+  State<DashboardPage> 
+  createState() => DashboardPageState();
 }
 
-
 class DashboardPageState extends State<DashboardPage> {
-  List userList = [];
-  bool loading = true;
+  int currentIndex = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    getUsers();
-  }
-
-  void getUsers() async {
-    var response = await http.get(
-      Uri.https("https://jsonplaceholder.typicode.com/users"),
-    );
-
-
-    if (response.statusCode == 200) {
-      setState(() {
-        userList = jsonDecode(response.body);
-        loading = false;
-      }
-      );
-    }
-  }
+  List screens = [
+    expansiontab(),
+    pageview_tab(),
+    api_tab(),
+    profiletab(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +38,6 @@ class DashboardPageState extends State<DashboardPage> {
         centerTitle: true,
       ),
 
-
       drawer: Drawer(
         child: ListView(
           children: [
@@ -60,7 +45,6 @@ class DashboardPageState extends State<DashboardPage> {
               decoration: BoxDecoration(
                 color: Colors.blueAccent,
               ),
-
               child: Center(
                 child: Text(
                   "Menu",
@@ -73,30 +57,25 @@ class DashboardPageState extends State<DashboardPage> {
             ),
 
             ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text("Bottom Navigation"),
+              leading: Icon(Icons.home),
+              title: Text("Home"),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const BottomNavigationPage(),
-                  ),
-                );
+                setState(() {
+                  currentIndex = 0;
+                });
               },
             ),
 
-
             ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text("Logout"),
+              leading: Icon(Icons.logout),
+              title: Text("Logout"),
               onTap: () {
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const LoginScreen(),
+                    builder: (context) => LoginScreen(),
                   ),
-
                 );
               },
             ),
@@ -104,35 +83,41 @@ class DashboardPageState extends State<DashboardPage> {
         ),
       ),
 
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-        itemCount: userList.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            leading: CircleAvatar(
-              child: Text(
-                  userList[index]['id'].toString()),
-            ),
-            title: Text(
-                userList[index]['name']),
-            subtitle: Text(
-                userList[index]['email']),
-          );
-        },
-      ),
-    );
-  }
-}
+      body: screens[currentIndex],
 
-class screen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-      title: Text("REgistration Form"),
-      ),
-      body: Scaffold(
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: currentIndex,
+        type: BottomNavigationBarType.fixed,
+
+        selectedItemColor: Colors.blueAccent,
+        // unselectedItemColor: Colors.grey,
+        onTap: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list),
+            label: "Items",
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.pages),
+            label: "Pageview",
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.cloud),
+            label: "Users",
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: "Profile",
+          ),
+        ],
       ),
     );
   }
