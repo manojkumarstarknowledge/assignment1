@@ -10,34 +10,28 @@ class api_tab extends StatefulWidget {
 }
 
 class Tab3State extends State<api_tab> {
-
-  List data = [];
+  List users = [];
   bool loading = true;
   String error = "";
 
   @override
   void initState() {
     super.initState();
-    fetchData();
+    getUsers();
   }
 
-  void fetchData() async {
-    setState(() {
-      loading = true;
-      error = "";
-    });
-
+  void getUsers() async {
     try {
-      var api = await http.get(
+      var response = await http.get(
         Uri.parse("https://jsonplaceholder.typicode.com/users"),
       );
-
       if (!mounted) return;
 
-      if (api.statusCode == 200) {
+      if (response.statusCode == 200) {
         setState(() {
-          data = jsonDecode(api.body);
+          users = jsonDecode(response.body);
           loading = false;
+          error = "";
         });
       } else {
         setState(() {
@@ -45,7 +39,6 @@ class Tab3State extends State<api_tab> {
           loading = false;
         });
       }
-
     } catch (e) {
       if (!mounted) return;
 
@@ -60,7 +53,7 @@ class Tab3State extends State<api_tab> {
   Widget build(BuildContext context) {
 
     if (loading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(),
       );
     }
@@ -72,28 +65,28 @@ class Tab3State extends State<api_tab> {
           children: [
             Text(error),
 
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
 
             ElevatedButton(
-              onPressed: fetchData,
-              child: const Text("Retry"),
+              onPressed: () {
+                setState(() {
+                  loading = true;
+                  error = "";
+                });
+                getUsers();
+              },
+              child: Text("Retry"),
             ),
           ],
         ),
       );
     }
 
-    if (data.isEmpty) {
-      return const Center(
-        child: Text("No users found"),
-      );
-    }
-
     return ListView.builder(
-      itemCount: data.length,
-
+      itemCount: users.length,
       itemBuilder: (context, index) {
-        var user = data[index];
+
+        var user = users[index];
 
         return ListTile(
           leading: CircleAvatar(

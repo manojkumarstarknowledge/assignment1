@@ -6,19 +6,45 @@ class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen>
-  createState() => RegisterScreenState();
+  State<RegisterScreen> createState() => RegisterScreenState();
 }
-
-class RegisterScreenState
-    extends State<RegisterScreen> {
+class RegisterScreenState extends State<RegisterScreen> {
   final formKey = GlobalKey<FormState>();
 
-  final nameCtrl = TextEditingController();
-  final emailCtrl = TextEditingController();
-  final phoneCtrl = TextEditingController();
-  final passCtrl = TextEditingController();
-  final confirmPassCtrl = TextEditingController();
+
+  TextEditingController
+  nameCtrl = TextEditingController();
+  TextEditingController
+  emailCtrl = TextEditingController();
+  TextEditingController
+  phoneCtrl = TextEditingController();
+  TextEditingController
+  passCtrl = TextEditingController();
+  TextEditingController
+  confirmPassCtrl = TextEditingController();
+
+  void registerUser() async {
+    if (formKey.currentState!.validate()) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString('name', nameCtrl.text);
+      await prefs.setString('email', emailCtrl.text);
+      await prefs.setString('phone', phoneCtrl.text);
+      await prefs.setString('password', passCtrl.text);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Account Created")),
+      );
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder:
+            (context) => LoginScreen()),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -30,175 +56,132 @@ class RegisterScreenState
     super.dispose();
   }
 
-  void registerUser() async {
-    if (formKey.currentState!.validate()) {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString('name', nameCtrl.text.trim());
-      await prefs.setString('email', emailCtrl.text.trim());
-      await prefs.setString('phone', phoneCtrl.text.trim());
-      await prefs.setString('password', passCtrl.text);
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text(
-                "Account created")),
-      );
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) =>
-        const LoginScreen()),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        title: Text("Register"),
         backgroundColor: Colors.blue,
-        title: const Text(
-          "Register",
-          style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold),
-        ),
         centerTitle: true,
       ),
+
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Form(
           key: formKey,
           child: Column(
             children: [
-              const SizedBox(height: 10),
+              SizedBox(height: 20),
               TextFormField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: "Full Name",
+                decoration: InputDecoration(
+                  labelText: "Name",
                   border: OutlineInputBorder(),
                 ),
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
                     return "Enter your name";
                   }
-                  if (val.trim().length < 3) {
-                    return "Name is too short";
+                  if (value.trim().length < 3) {
+                    return "Name must have 3 characters";
                   }
                   return null;
                 },
               ),
 
-
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               TextFormField(
                 controller: emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: "Email",
                   border: OutlineInputBorder(),
                 ),
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
                     return "Enter your email";
                   }
-                  if (!val.contains("@") || !val.contains(".")) {
-                    return "Enter a valid email";
+                  if (!value.contains("@") || !value.contains(".")) {
+                    return "Enter valid email";
                   }
                   return null;
                 },
               ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               TextFormField(
                 controller: phoneCtrl,
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: "Phone Number",
-                  counterText: "",
                   border: OutlineInputBorder(),
                 ),
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
                     return "Enter phone number";
                   }
-                  if (val.trim().length != 10) {
-                    return "Enter a 10-digit number";
+                  if (value.length != 10) {
+                    return "Enter 10 digit number";
                   }
                   return null;
                 },
               ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               TextFormField(
                 controller: passCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: "Password",
                   border: OutlineInputBorder(),
                 ),
-                validator: (val) {
-                  if (val == null || val.isEmpty) {
-                    return "Enter a password";
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Enter password";
                   }
-                  if (val.length < 6) {
-                    return "Password must be at least 6 characters";
+                  if (value.length < 6) {
+                    return "Password must have 6 characters";
                   }
                   return null;
                 },
               ),
 
 
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               TextFormField(
                 controller: confirmPassCtrl,
                 obscureText: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: "Confirm Password",
                   border: OutlineInputBorder(),
                 ),
-                validator: (val) {
-                  if (val == null || val.isEmpty) {
-                    return "Confirm your password";
-                  }
-                  if (val != passCtrl.text) {
+                validator: (value) {
+                  if (value != passCtrl.text) {
                     return "Passwords do not match";
                   }
                   return null;
                 },
               ),
 
-              const SizedBox(height: 25),
-              SizedBox(
-                width: double.infinity,
-                height: 45,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: registerUser,
-                  child: const Text(
-                    "Create Account",
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
+
+              SizedBox(height: 25),
+              ElevatedButton(
+                onPressed: registerUser,
+                child: Text("Create Account"),
               ),
 
-              const SizedBox(height: 10),
+
+              SizedBox(height: 10),
               TextButton(
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) =>
-                    const LoginScreen()),
+                    MaterialPageRoute(
+                      builder: (context) => LoginScreen(),
+                    ),
                   );
                 },
-                child: const Text("Already have an account? Login"),
+                child: Text("Already have an account? Login"),
               ),
             ],
           ),

@@ -38,6 +38,7 @@ class DashboardPageState extends State<DashboardPage> {
         centerTitle: true,
       ),
 
+
       drawer: Drawer(
         child: ListView(
           children: [
@@ -45,6 +46,8 @@ class DashboardPageState extends State<DashboardPage> {
               decoration: BoxDecoration(
                 color: Colors.blueAccent,
               ),
+
+
               child: Center(
                 child: Text(
                   "Menu",
@@ -84,7 +87,6 @@ class DashboardPageState extends State<DashboardPage> {
       ),
 
       body: screens[currentIndex],
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
         type: BottomNavigationBarType.fixed,

@@ -7,51 +7,51 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen>
-  createState() => LoginScreenState();
+  State<LoginScreen> createState() => LoginScreenState();
 }
 
 class LoginScreenState extends State<LoginScreen> {
 
+  var emailController = TextEditingController();
+  var passwordController = TextEditingController();
 
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-
+  final formKey = GlobalKey<FormState>();
   void login() async {
-    if (emailController.text.isEmpty ||
-        passwordController.text.isEmpty) {
+    if (formKey.currentState!.validate()) {
 
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text(
-                "Please enter email and password")),
-      );
-      return;
+      var prefs = await SharedPreferences.getInstance();
+      var email = prefs.getString('email') ?? "";
+      var password = prefs.getString('password') ?? "";
+      if (emailController.text.trim() == email &&
+          passwordController.text == password) {
+
+        await prefs.setBool('isLoggedIn', true);
+
+        if (!mounted) return;
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DashboardPage(),
+          ),
+        );
+
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text("Invalid Email or Password")),
+        );
+      }
     }
+  }
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String savedEmail = prefs.getString('email') ?? "";
-    String savedPassword = prefs.getString('password') ?? "";
-
-    if (emailController.text.trim() == savedEmail &&
-        passwordController.text == savedPassword) {
-      await prefs.setBool('isLoggedIn', true);
-
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-            builder: (context) =>
-                const DashboardPage()),
-      );
-    } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text("Invalid Email or Password")),
-      );
-    }
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -60,77 +60,87 @@ class LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         backgroundColor: Colors.blue,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           "Login",
           style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold),
+              color: Colors.white),
         ),
       ),
 
-
       body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            TextField(
-              controller: emailController,
-              decoration: const InputDecoration(
-                labelText: "Email",
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-
-            const SizedBox(height: 15),
-            TextField(
-              controller: passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: "Password",
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-
-            const SizedBox(height: 25),
-            SizedBox(
-              width: double.infinity,
-              height: 45,
-              child: ElevatedButton(
-                onPressed: login,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
+        padding: EdgeInsets.all(20),
+        child: Form(
+          key: formKey,
+          child: Column(
+            children: [
+              SizedBox(height: 20),
+              TextFormField(
+                controller: emailController,
+                decoration: InputDecoration(
+                  labelText: "Email",
+                  border: OutlineInputBorder(),
                 ),
-
-
-                child: const Text(
-                  "Login",
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold),
-                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return "Please enter email";
+                  }
+                  if (!value.contains("@") || !value.contains(".")) {
+                    return "Enter valid email";
+                  }
+                  return null;
+                },
               ),
-            ),
+
+              SizedBox(height: 15),
+              TextFormField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: "Password",
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter password";
+                  }
+                  if (value.length < 6) {
+                    return "Password must be at least 6 characters";
+                  }
+                  return null;
+                },
+              ),
 
 
-            const SizedBox(height: 10),
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const RegisterScreen(),
+              SizedBox(height: 25),
+              SizedBox(
+                width: double.infinity,
+                height: 45,
+                child: ElevatedButton(
+                  onPressed: login,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
                   ),
-                );
-              },
-              child: const Text(
-                  "Don't have an account? Register",
+                  child: Text("Login"),
+                ),
               ),
-            ),
-          ],
+
+
+              SizedBox(height: 10),
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => RegisterScreen(),
+                    ),
+                  );
+                },
+                child: Text(
+                    "Don't have an account? Register"),
+              ),
+            ],
+          ),
         ),
       ),
     );

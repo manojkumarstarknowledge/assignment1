@@ -6,12 +6,20 @@ class profiletab extends StatefulWidget {
   const profiletab({super.key});
 
   @override
-  State<profiletab> createState() => ProfileTabState();
+  State<profiletab>
+  createState() => ProfileTabState();
 }
 
 class ProfileTabState extends State<profiletab> {
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
+  TextEditingController
+  nameController = TextEditingController();
+  TextEditingController
+  emailController = TextEditingController();
+  TextEditingController
+  phoneController = TextEditingController();
+  TextEditingController
+  passwordController = TextEditingController();
+
   bool edit = false;
 
   @override
@@ -25,40 +33,62 @@ class ProfileTabState extends State<profiletab> {
 
     if (!mounted) return;
 
-    setState(() {
-      nameController.text = prefs.getString('name') ?? '';
-      emailController.text = prefs.getString('email') ?? '';
-    });
+    nameController.text = prefs.getString('name') ?? '';
+    emailController.text = prefs.getString('email') ?? '';
+    phoneController.text = prefs.getString('phone') ?? '';
+    passwordController.text = prefs.getString('password') ?? '';
+
+    setState(() {});
   }
 
   void saveDetails() async {
     String name = nameController.text.trim();
     String email = emailController.text.trim();
+    String phone = phoneController.text.trim();
+    String password = passwordController.text;
 
-    if (name.isEmpty || email.isEmpty) {
+    if (name.isEmpty || email.isEmpty ||
+        phone.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill all details")),
+        SnackBar(content: Text("Please fill all details")),
       );
       return;
     }
 
     if (name.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Name must have at least 3 characters")),
+        SnackBar(content: Text("Name must have 3 characters")),
       );
       return;
     }
 
     if (!email.contains("@") || !email.contains(".")) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Enter a valid email")),
+        SnackBar(content: Text("Enter valid email")),
+      );
+      return;
+    }
+
+    if (phone.length != 10) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Enter 10 digit number")),
+      );
+      return;
+    }
+
+    if (password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Password must have 6 characters")),
       );
       return;
     }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
+
     await prefs.setString('name', name);
     await prefs.setString('email', email);
+    await prefs.setString('phone', phone);
+    await prefs.setString('password', password);
 
     if (!mounted) return;
 
@@ -67,19 +97,17 @@ class ProfileTabState extends State<profiletab> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Profile Updated Successfully")),
+      SnackBar(content: Text("Profile Updated Successfully")),
     );
   }
 
   void logout() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isLoggedIn', false);
-
     if (!mounted) return;
-
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
+      MaterialPageRoute(builder: (context) => LoginScreen()),
           (route) => false,
     );
   }
@@ -88,6 +116,8 @@ class ProfileTabState extends State<profiletab> {
   void dispose() {
     nameController.dispose();
     emailController.dispose();
+    phoneController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -95,87 +125,91 @@ class ProfileTabState extends State<profiletab> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
+
             CircleAvatar(
-              radius: 50,
-              backgroundColor: Colors.blue.shade100,
-              child: const Icon(
-                Icons.person,
-                size: 60,
-                color: Colors.blueAccent,
-              ),
+              radius: 45,
+              child: Icon(Icons.person,
+                  size: 50),
             ),
-            const SizedBox(height: 15),
-            const Text(
+
+            SizedBox(height: 20),
+
+            Text(
               "My Profile",
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24),
             ),
-            const SizedBox(height: 30),
+
+            SizedBox(height: 30),
+
             TextField(
               controller: nameController,
               enabled: edit,
               decoration: InputDecoration(
                 labelText: "Name",
-                prefixIcon: const Icon(Icons.person),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
+
             TextField(
               controller: emailController,
               enabled: edit,
-              keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
                 labelText: "Email",
-                prefixIcon: const Icon(Icons.email),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 30),
-            SizedBox(
-              width: double.infinity,
-              height: 45,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  if (edit) {
-                    saveDetails();
-                  } else {
-                    setState(() {
-                      edit = true;
-                    });
-                  }
-                },
-                icon: Icon(edit ? Icons.save : Icons.edit),
-                label: Text(edit ? "Save Details" : "Edit Profile"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent,
-                  foregroundColor: Colors.white,
-                ),
+            SizedBox(height: 20),
+
+            TextField(
+              controller: phoneController,
+              enabled: edit,
+              keyboardType: TextInputType.phone,
+              maxLength: 10,
+              decoration: InputDecoration(
+                labelText: "Phone Number",
+                border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 15),
-            SizedBox(
-              width: double.infinity,
-              height: 45,
-              child: ElevatedButton.icon(
-                onPressed: logout,
-                icon: const Icon(Icons.logout),
-                label: const Text("Logout"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                ),
+
+            SizedBox(height: 20),
+
+            TextField(
+              controller: passwordController,
+              enabled: edit,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: "Password",
+                border: OutlineInputBorder(),
               ),
+            ),
+
+            SizedBox(height: 30),
+
+            ElevatedButton(
+              onPressed: () {
+                if (edit) {
+                  saveDetails();
+                } else {
+                  setState(() {
+                    edit = true;
+                  });
+                }
+              },
+              child: Text(
+                  edit ?
+                  "Save Details" : "Edit Profile"),
+            ),
+
+            SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: logout,
+              child: Text("Logout"),
             ),
           ],
         ),

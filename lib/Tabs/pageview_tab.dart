@@ -7,10 +7,16 @@ class pageview_tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PageView(
+    return
+      PageView(
       children: [
         Container(
-          color: Colors.blueAccent,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.black),
+            borderRadius: BorderRadius.circular(20),
+            color: Colors.blueAccent,
+          ),
+
           child: const Center(
             child: Text(
               "Page 1",
@@ -23,7 +29,11 @@ class pageview_tab extends StatelessWidget {
         ),
 
         Container(
-          color: Colors.deepPurple,
+          decoration: BoxDecoration(
+            color: Colors.deepPurple,
+            border: Border.all(color: Colors.black),
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: const Center(
             child: Text(
               "Page 2",
@@ -35,8 +45,12 @@ class pageview_tab extends StatelessWidget {
           ),
         ),
 
+
         Container(
-          color: Colors.orange,
+          decoration: BoxDecoration(
+          border: Border.all(color: Colors.orange),
+          borderRadius: BorderRadius.circular(20),
+          color: Colors.orange,),
           child: const Center(
             child: Text(
               "Page 3",
